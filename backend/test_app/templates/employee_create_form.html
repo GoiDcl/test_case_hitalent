@@ -1,0 +1,16 @@
+<form method="post">
+    {% csrf_token %}
+    <label>
+        Полное имя:
+        <input type="text" name="full_name" placeholder="Имя" required>
+    </label>
+    <label>
+        Должность:
+        <input type="text" name="position" placeholder="Должность" required>
+    </label>
+    <label>
+        Дата найма:
+        <input type="date" name="hired_at" placeholder="Должность" required>
+    </label>
+    <button type="submit">Создать</button>
+</form>

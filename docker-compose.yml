@@ -1,0 +1,68 @@
+x-app_environment: &app_environment
+  environment:
+    - DEBUG
+    - ALLOWED_HOSTS
+    - SECRET_KEY
+    - ENABLE_API
+    - DB_NAME
+    - DB_USER
+    - DB_HOST
+    - DB_PORT
+    - POSTGRES_PASSWORD
+
+services:
+  nginx:
+    image: nginx:stable-alpine
+    build:
+      context: ./nginx
+    depends_on:
+      - backend
+    ports:
+      - mode: host
+        protocol: tcp
+        published: 80
+        target: 80
+      - mode: host
+        protocol: tcp
+        published: 443
+        target: 443
+    environment:
+      - ENVIRONMENT
+      - SITE_HOSTS
+      - TLS_MODE
+      - HTPASSWD
+      - HTPASSWD_NODE=${HTPASSWD_NODE:-off}
+
+  backend:
+    image: python:3.12-alpine
+    build:
+      context: ./backend
+    <<: *app_environment
+    entrypoint: sh wait-for db:5432 -- ./entrypoint.sh
+    volumes:
+      - ./backend/:/app/
+      - ./backend/static:/app/static/
+      - ./backend/media:/app/media/
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:17-alpine
+    volumes:
+      - postgresdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD
+      - POSTGRES_HOST_AUTH_METHOD
+
+  redis:
+    image: redis:8.0-alpine
+    volumes:
+      - redisdata:/data
+
+
+volumes:
+  redisdata:
+  postgresdata:
+  static:
+  local_static:

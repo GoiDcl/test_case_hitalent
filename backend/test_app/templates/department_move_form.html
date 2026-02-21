@@ -1,0 +1,12 @@
+<form method="post">
+    {% csrf_token %}
+    <label>
+        Название:
+        <input type="text" name="name" placeholder="Название" required>
+    </label>
+    <label>
+        Род. подразделение:
+        <input type="number" name="parent_id" placeholder=123 required>
+    </label>
+    <button type="submit">Создать</button>
+</form>

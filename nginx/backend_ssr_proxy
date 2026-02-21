@@ -1,0 +1,11 @@
+set $backend_upstream http://backend:8000;
+proxy_pass $backend_upstream;
+# Передаем оригинальный заголовок Host от фронта:
+proxy_set_header Host $http_host;
+# Передаем оригинальный заголовок X-Forwarded_host от фронта:
+proxy_set_header X-Forwarded-Host $http_x_forwarded_host;
+# Устанавливаем реальный ip клиента из x_forwarded_for: 
+proxy_set_header X-Real-IP $http_x_forwarded_for;
+# Передаем оригинальные порт и протокол:
+proxy_set_header X-Forwarded-Port $http_x_forwarded_port;
+proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
